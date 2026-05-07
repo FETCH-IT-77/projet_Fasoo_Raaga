@@ -1,1 +1,40 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global reset and base */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --primary: #e8830a;
+  --primary-dark: #c46c06;
+  --primary-light: #d97706;
+  --accent: #1a6d3a;
+  --accent-light: #2a9d55;
+  --dark: #1e293b;
+  --bg: #f8fafc;
+  --bg-2: #ffffff;
+  --bg-3: #f1f5f9;
+  --surface: #ffffff;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --text-light: #475569;
+  --border: #e2e8f0;
+  --gradient-warm: linear-gradient(135deg, #e8830a 0%, #f5a53a 50%, #e8830a 100%);
+  --shadow-glow: 0 0 40px rgba(232,131,10,0.25);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 10px 40px rgba(0,0,0,0.1);
+  --radius: 14px;
+  --radius-lg: 20px;
+  --transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+}
