@@ -13,6 +13,13 @@ export class App implements OnInit, OnDestroy {
   currentSlide = signal(0);
   isMenuOpen = signal(false);
   isDropdownOpen = signal(false);
+  
+  // Rôles: 'admin', 'employé', 'client'
+  userRole = signal<'admin' | 'employé' | 'client'>('admin'); 
+  isLoggedIn = signal(false);
+  
+  canConnect = computed(() => (this.userRole() === 'admin' || this.userRole() === 'employé') && !this.isLoggedIn());
+
   private intervalId: any;
 
   constructor(private eRef: ElementRef) {}
@@ -280,6 +287,37 @@ export class App implements OnInit, OnDestroy {
     }
   ];
 
+  promotions = signal([
+    {
+      image: 'jadida1.png',
+      name: 'Pack Promo Jadida',
+      discount: '-15%',
+      endsIn: '3 jours',
+      description: 'Un assortiment complet de produits Jadida pour votre cuisine.'
+    },
+    {
+      image: 'delia-pate-a-tartiner-1kg.webp',
+      name: 'Délia 1kg x 2',
+      discount: '-13%',
+      endsIn: '5 jours',
+      description: 'Doublez le plaisir avec ce pack familial de pâte à tartiner Délia.'
+    },
+    {
+      image: 'mayonnaise-jadida-600x600.jpg',
+      name: 'Mayonnaise Jadida 500ml',
+      discount: '-20%',
+      endsIn: '24 heures',
+      description: 'Profitez d\'une réduction exceptionnelle sur la mayonnaise préférée des gourmets.'
+    },
+    {
+      image: 'Jadida-1L-2048x2048.jpg',
+      name: 'Huile Jadida 5L',
+      discount: '-7%',
+      endsIn: '2 jours',
+      description: 'L\'huile de qualité supérieure au meilleur prix du marché.'
+    }
+  ]);
+
   showAllProducts = signal(false);
 
   filteredProducts = computed(() => {
@@ -361,5 +399,38 @@ export class App implements OnInit, OnDestroy {
     this.isMenuOpen.set(false);
     this.isDropdownOpen.set(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  handleLogin(event: Event) {
+    event.preventDefault();
+    // Simulation de connexion
+    this.isLoggedIn.set(true);
+    this.navigateTo('accueil', event);
+  }
+
+  logout(event: Event) {
+    event.preventDefault();
+    this.isLoggedIn.set(false);
+    this.navigateTo('accueil', event);
+  }
+
+  newsletterValue = signal('');
+  notification = signal<{message: string, type: 'success' | 'error'} | null>(null);
+  
+  subscribeNewsletter() {
+    const value = this.newsletterValue().trim();
+    if (value) {
+      this.showNotification('Merci ! Vous êtes maintenant inscrit à nos alertes promotions.', 'success');
+      this.newsletterValue.set('');
+    } else {
+      this.showNotification('Veuillez entrer un numéro WhatsApp ou un email valide.', 'error');
+    }
+  }
+
+  showNotification(message: string, type: 'success' | 'error') {
+    this.notification.set({ message, type });
+    setTimeout(() => {
+      this.notification.set(null);
+    }, 4000);
   }
 }
