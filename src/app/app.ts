@@ -19,6 +19,7 @@ export class App implements OnInit, OnDestroy {
   isDropdownOpen = signal(false);
   isPageLoaded = signal(false);
   isLoaderVisible = signal(true);
+  showcaseOffset = signal(0);
 
   // Rôles: 'admin', 'employé', 'client'
   private authService = inject(AuthService);
@@ -41,6 +42,19 @@ export class App implements OnInit, OnDestroy {
     ).subscribe((event: any) => {
       this.isEmployeeRoute.set(event.url.includes('/employe'));
     });
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll() {
+    const section = document.getElementById('produits');
+    if (!section) {
+      this.showcaseOffset.set(0);
+      return;
+    }
+    const rect = section.getBoundingClientRect();
+    const distance = rect.top + rect.height / 2 - window.innerHeight / 2;
+    const offset = Math.max(-90, Math.min(90, distance * 0.15));
+    this.showcaseOffset.set(offset);
   }
 
   @HostListener('document:click', ['$event'])

@@ -263,7 +263,7 @@
         <div class="product-card">
           <div class="product-image-wrapper">
             <div class="carousel">
-              <img src="Colorful%20Kitchen%20Pantry%20Collection.png" alt="Colorful Kitchen Pantry Collection" class="product-image" width="1400" height="700" loading="lazy" />
+              <img src="Colorful%20Kitchen%20Pantry%20Collection.png" alt="Colorful Kitchen Pantry Collection" class="product-image" width="1400" height="700" loading="lazy" [style.transform]="'translateY(' + showcaseOffset() + 'px)'" />
             </div>
           </div>
         </div>
@@ -624,6 +624,7 @@
         <div class="product-card">
           <div class="product-image-wrapper">
             <img [src]="product.image" [alt]="product.name" class="product-image" loading="lazy" />
+            <span class="product-badge">{{ product.category }}</span>
             <div class="product-overlay">
               <span class="product-category">{{ product.category }}</span>
             </div>
@@ -661,6 +662,7 @@
       </div>
       <div class="why-grid">
         <div class="why-card">
+          <span class="why-sticker sticker-1">50+</span>
           <div class="why-icon" style="color: var(--primary);"><svg xmlns="http://www.w3.org/2000/svg" width="40"
               height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
               stroke-linecap="round" stroke-linejoin="round">
@@ -672,6 +674,7 @@
           <p>Des partenariats solides avec plus de 50 fournisseurs à travers l'Europe, l'Asie et l'Amérique.</p>
         </div>
         <div class="why-card">
+          <span class="why-sticker sticker-2">100%</span>
           <div class="why-icon" style="color: var(--primary);"><svg xmlns="http://www.w3.org/2000/svg" width="40"
               height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
               stroke-linecap="round" stroke-linejoin="round">
@@ -682,6 +685,7 @@
           <p>Chaque produit passe par un processus de contrôle qualité rigoureux avant distribution.</p>
         </div>
         <div class="why-card">
+          <span class="why-sticker sticker-3">24/7</span>
           <div class="why-icon" style="color: var(--primary);"><svg xmlns="http://www.w3.org/2000/svg" width="40"
               height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
               stroke-linecap="round" stroke-linejoin="round">
@@ -695,6 +699,7 @@
           <p>Un entrepôt bien approvisionné pour répondre rapidement à vos commandes professionnelles.</p>
         </div>
         <div class="why-card">
+          <span class="why-sticker sticker-4">Pro</span>
           <div class="why-icon" style="color: var(--primary);"><svg xmlns="http://www.w3.org/2000/svg" width="40"
               height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
               stroke-linecap="round" stroke-linejoin="round">
