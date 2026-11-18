@@ -1230,18 +1230,44 @@ img {
 
 
 .about-strip {
-  padding: 6rem 2rem;
-  background: var(--bg-3);
   position: relative;
-  overflow: visible;
+  padding: 6rem 2rem;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245, 158, 11, 0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(234, 88, 12, 0.07) 0%, transparent 55%),
+    linear-gradient(180deg, #fffaf3 0%, #f8fafc 45%, #ffffff 100%);
+  overflow: hidden;
 }
 
 .about-strip::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 70% 50%, rgba(232, 131, 10, 0.04) 0%, transparent 60%);
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 700px;
+  height: 700px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.14) 0%, transparent 65%);
   pointer-events: none;
+  z-index: 0;
+}
+
+.about-strip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(232, 131, 10, 0.08) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.about-container {
+  position: relative;
+  z-index: 1;
 }
 
 .about-container {
