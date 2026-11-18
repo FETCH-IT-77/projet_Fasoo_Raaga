@@ -1,0 +1,120 @@
+<div class="implantations-container">
+  <div class="header">
+    <div>
+      <h1>Gestion des implantations</h1>
+      <p>Administration</p>
+    </div>
+    <button class="btn-add" (click)="toggleForm()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Ajouter une implantation
+    </button>
+  </div>
+
+  <!-- Formulaire -->
+  @if (showForm()) {
+  <div class="form-card">
+    <h2>{{ editingId() ? 'Modifier l\'implantation' : 'Nouvelle implantation' }}</h2>
+    <form (ngSubmit)="saveImplantation()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nom de l'implantation</label>
+          <input type="text" [(ngModel)]="formData.nom" name="nom" required placeholder="Ex: Siège social" />
+        </div>
+        <div class="form-group">
+          <label>Ville</label>
+          <input type="text" [(ngModel)]="formData.ville" name="ville" required placeholder="Ex: Ouagadougou" />
+        </div>
+        <div class="form-group full-width">
+          <label>Adresse</label>
+          <input type="text" [(ngModel)]="formData.adresse" name="adresse" required placeholder="Adresse complète" />
+        </div>
+        <div class="form-group">
+          <label>Latitude</label>
+          <input type="number" [(ngModel)]="formData.latitude" name="latitude" step="0.0001" placeholder="12.3582" />
+        </div>
+        <div class="form-group">
+          <label>Longitude</label>
+          <input type="number" [(ngModel)]="formData.longitude" name="longitude" step="0.0001" placeholder="-1.6833" />
+        </div>
+        <div class="form-group">
+          <label>Téléphone</label>
+          <input type="tel" [(ngModel)]="formData.telephone" name="telephone" placeholder="+226 XX XX XX XX" />
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <select [(ngModel)]="formData.type" name="type">
+            <option value="siege">Siège</option>
+            <option value="annexe">Annexe</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="toggleForm()">Annuler</button>
+        <button type="submit" class="btn-save">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+  }
+
+  <!-- Liste des implantations -->
+  <div class="implantations-list">
+    @for (implantation of implantations(); track implantation.id) {
+    <div class="implantation-card" [class.inactive]="!implantation.actif">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="type-badge" [class.siege]="implantation.type === 'siege'">
+            {{ implantation.type === 'siege' ? 'Siège' : 'Annexe' }}
+          </span>
+          <h3>{{ implantation.nom }}</h3>
+        </div>
+        <div class="card-actions">
+          <button class="btn-icon" (click)="editImplantation(implantation)" title="Modifier">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+          </button>
+          <button class="btn-icon" (click)="toggleActive(implantation.id)" [title]="implantation.actif ? 'Désactiver' : 'Activer'">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              @if (implantation.actif) {
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+              } @else {
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+              }
+            </svg>
+          </button>
+          <button class="btn-icon danger" (click)="deleteImplantation(implantation.id)" title="Supprimer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="info-row">
+          <span class="label">Ville:</span>
+          <span class="value">{{ implantation.ville }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Adresse:</span>
+          <span class="value">{{ implantation.adresse }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">GPS:</span>
+          <span class="value">{{ implantation.latitude }}, {{ implantation.longitude }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Téléphone:</span>
+          <span class="value">{{ implantation.telephone }}</span>
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+</div>

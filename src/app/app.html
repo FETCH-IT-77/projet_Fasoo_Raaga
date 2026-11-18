@@ -12,6 +12,20 @@
 </div>
 }
 
+<!-- Loader -->
+@if (isLoaderVisible()) {
+<div class="page-loader" [class.fade-out]="isPageLoaded()">
+  <div class="loader-content">
+    <div class="loader-text">
+      <span class="loader-main">FASO</span>
+      <span class="loader-accent">RAAGA</span>
+    </div>
+    <div class="loader-spinner"></div>
+  </div>
+</div>
+}
+
+@if (!isEmployeeRoute() && isPageLoaded()) {
 <nav class="navbar" [class.scrolled]="true">
   <div class="nav-container">
     <div class="nav-brand">
@@ -39,12 +53,12 @@
         </a>
         <div class="nav-dropdown">
           <div class="nav-dropdown-inner">
-            <div class="nav-dropdown-label">Filtrer par Marque</div>
-            @for (brand of brands; track brand) {
-            <a href="#" class="nav-dropdown-item" (click)="selectBrandAndNavigate(brand, $event)"
-              [class.active]="brand === selectedBrand()">
+            <div class="nav-dropdown-label">Filtrer par Gamme</div>
+            @for (gamme of gammes; track gamme) {
+            <a href="#" class="nav-dropdown-item" (click)="selectGammeAndNavigate(gamme, $event)"
+              [class.active]="gamme === selectedGamme()">
               <span class="nav-dropdown-dot"></span>
-              {{ brand }}
+              {{ gamme }}
             </a>
             }
           </div>
@@ -63,7 +77,10 @@
       <li><a href="#" (click)="navigateTo('login', $event)" class="nav-cta">Connecter</a></li>
       }
       @if (isLoggedIn()) {
-      <li><a href="#" (click)="logout($event)" class="nav-cta outline">Déconnexion</a></li>
+        @if (userRole() === 'admin') {
+          <li><a href="/employe" (click)="isMenuOpen.set(false)" class="nav-link">Mon Espace</a></li>
+        }
+        <li><a href="#" (click)="logout($event)" class="nav-cta outline">Déconnexion</a></li>
       }
     </ul>
 
@@ -78,22 +95,30 @@
   @if (currentPage() === 'accueil') {
 
   <section class="hero" id="accueil">
-    <div class="slider-wrapper">
+    <div class="hero-slider">
       @for (slide of slides; track slide.image; let i = $index) {
-      <div class="slide" [class.active]="currentSlide() === i">
-        <div class="slide-bg" [style.background-image]="'url(' + slide.image + ')'"></div>
-        <div class="slide-overlay"></div>
-        <div class="slide-content" [class.animate]="currentSlide() === i">
-          <span class="slide-tag">{{ slide.tag }}</span>
-          <h1 class="slide-title">{{ slide.title }}</h1>
-          <p class="slide-subtitle">{{ slide.subtitle }}</p>
-          <div class="slide-actions">
-            <a href="#produits" class="btn-primary">Découvrir nos produits</a>
-            <a href="#contact" class="btn-outline">Nous contacter</a>
-          </div>
-        </div>
+      <div class="hero-slide" [class.active]="currentSlide() === i">
+        <div class="hero-bg-image" [style.background-image]="'url(' + slide.image + ')'"></div>
+        <div class="hero-overlay"></div>
       </div>
       }
+    </div>
+    <div class="hero-content">
+      <div class="hero-text">
+        <span class="hero-badge">Import Alimentaire Premium</span>
+        <h1 class="hero-title">
+          <span class="title-line">Produits de qualité</span>
+          <span class="title-line highlight">pour votre entreprise</span>
+        </h1>
+        <p class="hero-description">
+          Faso Raaga vous propose une sélection exclusive de produits alimentaires importés des quatre coins du monde.
+          Qualité, fraîcheur et service irréprochable.
+        </p>
+        <div class="hero-cta">
+          <a href="#produits" class="btn-primary">Découvrir nos gammes</a>
+          <a href="#contact" class="btn-secondary">Nous contacter</a>
+        </div>
+      </div>
     </div>
 
     <!-- Slider Controls -->
@@ -116,11 +141,10 @@
       }
     </div>
 
-    <!-- Slide Counter -->
-    <div class="slide-counter">
-      <span class="current">{{ (currentSlide() + 1).toString().padStart(2, '0') }}</span>
-      <span class="separator">/</span>
-      <span class="total">{{ slides.length.toString().padStart(2, '0') }}</span>
+    <!-- Scroll indicator -->
+    <div class="scroll-indicator">
+      <span>Défiler</span>
+      <div class="scroll-line"></div>
     </div>
   </section>
   }
@@ -135,6 +159,356 @@
         <span class="stat-label">{{ stat.label }}</span>
       </div>
       }
+    </div>
+  </section>
+
+  <!-- Qui sommes-nous -->
+  <section class="about-strip" id="apropos">
+    <div class="about-container">
+      <div class="about-badge">Qui sommes-nous</div>
+      <div class="about-content">
+        <div class="about-left">
+          <h2 class="about-title">
+            Votre partenaire de confiance<br />
+            <span class="gradient-text">pour l'importation alimentaire</span>
+          </h2>
+          <p class="about-text">
+            Depuis plus de 15 ans, <strong>Faso Raaga</strong> s'impose comme le leader de l'importation
+            de produits alimentaires de qualité au Burkina Faso. Nous sélectionnons rigoureusement chaque
+            produit auprès de nos partenaires internationaux pour vous offrir le meilleur rapport qualité-prix.
+          </p>
+          <p class="about-text">
+            Notre réseau mondial nous permet de vous proposer des marques renommées comme
+            <em>Jadida</em>, <em>Délia</em>, <em>Vega Foods</em> et bien d'autres, livrées directement
+            dans votre région.
+          </p>
+          <div class="about-features">
+            <div class="feature-item">
+              <span class="feature-icon" style="color: var(--accent-light); display: flex;"><svg
+                  xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg></span>
+              <span>Produits certifiés et contrôlés</span>
+            </div>
+            <div class="feature-item">
+              <span class="feature-icon" style="color: var(--primary); display: flex;"><svg
+                  xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="16" height="13" x="2" y="5" rx="2" />
+                  <path d="M18 9h2a2 2 0 0 1 2 2v3" />
+                  <circle cx="7" cy="18" r="2" />
+                  <circle cx="17" cy="18" r="2" />
+                </svg></span>
+              <span>Livraison fiable sur tout le territoire</span>
+            </div>
+            <div class="feature-item">
+              <span class="feature-icon" style="color: var(--primary); display: flex;"><svg
+                  xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg></span>
+              <span>Partenariats directs avec les fabricants</span>
+            </div>
+            <div class="feature-item">
+              <span class="feature-icon" style="color: var(--primary); display: flex;"><svg
+                  xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+                  <path d="M12 18V6" />
+                </svg></span>
+              <span>Tarifs compétitifs et transparents</span>
+            </div>
+          </div>
+          <a href="#contact" class="btn-primary">En savoir plus</a>
+        </div>
+        <div class="about-right">
+          <div class="about-image-grid">
+            <div class="grid-img large">
+              <img src="vega_foods_product_01.jpg" alt="Vega Foods produits" loading="lazy" />
+            </div>
+            <div class="grid-img small top">
+              <img src="Jadida-1L-2048x2048.jpg" alt="Huile Jadida" loading="lazy" />
+            </div>
+            <div class="grid-img small bottom">
+              <img src="delia-pate-a-tartiner-1kg.webp" alt="Délia pâte à tartiner" loading="lazy" />
+            </div>
+          </div>
+          <div class="experience-badge">
+            <span class="exp-number">15+</span>
+            <span class="exp-text">Années<br />d'expérience</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nos marques et nos produits -->
+  <section class="products" id="produits">
+    <div class="products-container">
+      <div class="section-header">
+        <div class="section-badge">Notre catalogue</div>
+        <h2 class="section-title">Nos marques <span class="gradient-text">et nos produits</span></h2>
+        <p class="section-subtitle">
+          Découvrez notre gamme de produits alimentaires premium soigneusement importés de partout dans le monde
+        </p>
+      </div>
+
+      <div class="products-grid">
+        <div class="product-card">
+          <div class="product-image-wrapper">
+            <img src="Colorful%20Kitchen%20Pantry%20Collection.png" alt="Colorful Kitchen Pantry Collection" class="product-image" loading="lazy" />
+          </div>
+        </div>
+      </div>
+      <div class="products-cta">
+        <p>Nous importons plus de <strong>200 références produits</strong>. Contactez-nous pour accéder au catalogue
+          complet.</p>
+        <a href="#" (click)="navigateTo('produits', $event)" class="btn-primary large">Voir tout le catalogue</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pourquoi nous choisir -->
+  <section class="why-choose-section">
+    <div class="why-choose-container">
+      <div class="section-header">
+        <div class="section-badge">Nos avantages</div>
+        <h2 class="section-title">Pourquoi <span class="gradient-text">nous choisir</span></h2>
+        <p class="section-subtitle">
+          Des raisons convaincantes de faire confiance à Faso Raaga pour vos besoins en importation alimentaire
+        </p>
+      </div>
+      <div class="why-choose-grid">
+        <div class="why-card">
+          <div class="why-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <h3>Qualité garantie</h3>
+          <p>Tous nos produits sont certifiés et contrôlés selon les normes internationales.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="1" y="3" width="15" height="13"></rect>
+              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+              <circle cx="5.5" cy="18.5" r="2.5"></circle>
+              <circle cx="18.5" cy="18.5" r="2.5"></circle>
+            </svg>
+          </div>
+          <h3>Livraison rapide</h3>
+          <p>Logistique optimisée pour des livraisons dans tout le Burkina Faso.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </div>
+          <h3>Service client</h3>
+          <p>Une équipe dédiée pour vous accompagner dans toutes vos démarches.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </div>
+          <h3>Prix compétitifs</h3>
+          <p>Tarifs transparents et négociés directement avec les fabricants.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nos implantations -->
+  <section class="locations-section">
+    <div class="locations-container">
+      <div class="section-header">
+        <div class="section-badge">Nos implantations</div>
+        <h2 class="section-title">Retrouvez-nous <span class="gradient-text">au Burkina Faso</span></h2>
+        <p class="section-subtitle">
+          Découvrez nos différentes agences et annexes pour vous servir au mieux
+        </p>
+      </div>
+
+      <!-- Carte interactive -->
+      <div class="map-container">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d249349.5278334686!2d-1.6833!3d12.3582!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xe2e9b5b5b5b5b5b5%3A0x5b5b5b5b5b5b5b5b!2sOuagadougou%2C%20Burkina%20Faso!5e0!3m2!1sfr!2sfr!4v1234567890"
+          width="100%"
+          height="400"
+          style="border:0;"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+
+      <!-- Cartes des implantations -->
+      <div class="locations-grid">
+        <div class="location-card main-office">
+          <div class="location-badge">Siège social</div>
+          <h3>Siège principal</h3>
+          <div class="location-info">
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>Ouagadougou – Centre-ville</span>
+            </div>
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+              <span>Adresse à préciser</span>
+            </div>
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+              <span>Téléphone : à renseigner</span>
+            </div>
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>Horaires : à renseigner</span>
+            </div>
+          </div>
+          <a href="https://maps.google.com" target="_blank" class="btn-location">Voir l'itinéraire</a>
+        </div>
+
+        <div class="location-card">
+          <div class="location-badge">Annexe 1</div>
+          <h3>Agence Bobo-Dioulasso</h3>
+          <div class="location-info">
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>Bobo-Dioulasso – Quartier à préciser</span>
+            </div>
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+              <span>Adresse à préciser</span>
+            </div>
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+              <span>Téléphone : à renseigner</span>
+            </div>
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>Horaires : à renseigner</span>
+            </div>
+          </div>
+          <a href="https://maps.google.com" target="_blank" class="btn-location">Voir l'itinéraire</a>
+        </div>
+
+        <div class="location-card">
+          <div class="location-badge">Annexe 2</div>
+          <h3>Agence Cissin</h3>
+          <div class="location-info">
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>Ouagadougou – Cissin</span>
+            </div>
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+              <span>Adresse à préciser</span>
+            </div>
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+              <span>Téléphone : à renseigner</span>
+            </div>
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>Horaires : à renseigner</span>
+            </div>
+          </div>
+          <a href="https://maps.google.com" target="_blank" class="btn-location">Voir l'itinéraire</a>
+        </div>
+
+        <div class="location-card">
+          <div class="location-badge">Annexe 3</div>
+          <h3>Agence Dassahgo</h3>
+          <div class="location-info">
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>Ouagadougou – Dassahgo</span>
+            </div>
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+              <span>Adresse à préciser</span>
+            </div>
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+              <span>Téléphone : à renseigner</span>
+            </div>
+            <div class="info-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>Horaires : à renseigner</span>
+            </div>
+          </div>
+          <a href="https://maps.google.com" target="_blank" class="btn-location">Voir l'itinéraire</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section class="newsletter-section">
+    <div class="newsletter-container">
+      <div class="newsletter-content">
+        <h2>Restez informé</h2>
+        <p>Inscrivez-vous à notre newsletter pour recevoir nos offres exclusives et nos nouveautés.</p>
+        <form class="newsletter-form" (submit)="subscribeNewsletter()">
+          <input type="email" [(ngModel)]="newsletterValue" placeholder="Votre email" required />
+          <button type="submit" class="btn-primary">S'inscrire</button>
+        </form>
+      </div>
     </div>
   </section>
   }
@@ -516,9 +890,10 @@
             <img src="logo.jpg" alt="Faso Raaga Logo" class="logo-img" />
           </div>
           <h2>Espace <span class="gradient-text">Professionnel</span></h2>
-          <p>Connectez-vous pour accéder à votre interface de gestion</p>
+          <p>@if (isAdminRegisterMode()) { Créer le compte administrateur initial } @else { Connectez-vous pour accéder à votre interface de gestion }</p>
         </div>
 
+        @if (!isAdminRegisterMode()) {
         <form class="login-form" (submit)="handleLogin($event)">
           <div class="form-group">
             <label for="username">Identifiant ou Email</label>
@@ -528,7 +903,7 @@
                 <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
                 <circle cx="12" cy="7" r="4" />
               </svg>
-              <input type="text" id="username" placeholder="votre identifiant" required />
+              <input type="text" id="username" name="email" [(ngModel)]="loginEmail" placeholder="votre identifiant" required />
             </div>
           </div>
 
@@ -540,7 +915,7 @@
                 <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
-              <input type="password" id="password" placeholder="••••••••" required />
+              <input type="password" id="password" name="password" [(ngModel)]="loginPassword" placeholder="••••••••" required />
             </div>
           </div>
 
@@ -555,8 +930,69 @@
 
           <div class="login-footer">
             <p>Accès réservé aux employés de Faso Raaga</p>
+            <p class="info-text">Compte créé uniquement par invitation de l'administrateur</p>
+            <p class="admin-create-link"><a href="#" (click)="toggleAdminRegisterMode()">Première installation ? Créer le compte admin</a></p>
           </div>
         </form>
+        }
+
+        @if (isAdminRegisterMode()) {
+        <form class="login-form" (submit)="handleAdminRegister($event)">
+          <div class="form-group">
+            <label for="admin-email">Email administrateur</label>
+            <div class="input-wrapper">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              <input type="email" id="admin-email" name="admin-email" [(ngModel)]="adminRegisterEmail" placeholder="admin@fasoraaga.com" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="admin-nom">Nom complet</label>
+            <div class="input-wrapper">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              <input type="text" id="admin-nom" name="admin-nom" [(ngModel)]="adminRegisterNom" placeholder="Administrateur" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="admin-password">Mot de passe</label>
+            <div class="input-wrapper">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <input type="password" id="admin-password" name="admin-password" [(ngModel)]="adminRegisterPassword" placeholder="••••••••" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="admin-confirm-password">Confirmer le mot de passe</label>
+            <div class="input-wrapper">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <input type="password" id="admin-confirm-password" name="admin-confirm-password" [(ngModel)]="adminRegisterConfirmPassword" placeholder="••••••••" required />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary full-width">Créer le compte admin</button>
+
+          <div class="login-footer">
+            <p class="admin-create-link"><a href="#" (click)="toggleAdminRegisterMode()">Retour à la connexion</a></p>
+          </div>
+        </form>
+        }
       </div>
     </div>
   </section>
@@ -629,5 +1065,6 @@
   </div>
 </footer>
 }
+}
 
-<router-outlet />
+<router-outlet />COMPTABLE, RESPONSABLE, EMPLOYE, SECRETAIRE)

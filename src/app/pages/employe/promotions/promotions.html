@@ -1,0 +1,130 @@
+<div class="promotions-container">
+  <div class="crud-section">
+    <div class="section-header">
+      <div class="header-info">
+        <h2>Gestion des Promotions</h2>
+        <p>Gerez les offres speciales et remises sur vos produits ({{ promotions().length }} actives)</p>
+      </div>
+      <button class="btn-primary" (click)="openAddModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+        Nouvelle Promo
+      </button>
+    </div>
+
+    <div class="promos-grid">
+      @for (promo of pagedPromotions(); track promo.id) {
+        <div class="promo-card">
+          <div class="promo-image">
+            <div class="discount-badge">{{ promo.discount }}</div>
+            <img [src]="promo.image" [alt]="promo.name">
+          </div>
+          <div class="promo-content">
+            <div class="promo-meta">
+              <span class="ends-in">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Expire dans : {{ promo.endsIn }}
+              </span>
+            </div>
+            <h3>{{ promo.name }}</h3>
+            <p class="description">{{ promo.description }}</p>
+            
+            <div class="promo-actions">
+              <button class="utility-btn edit" (click)="openEditModal(promo)" title="Modifier">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                <span>Modifier</span>
+              </button>
+              <button class="utility-btn delete" (click)="deletePromotion(promo.id)" title="Supprimer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                <span>Supprimer</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+          <h3>Aucune promotion active</h3>
+          <p>Creez votre premiere offre speciale pour attirer plus de clients</p>
+        </div>
+      }
+    </div>
+
+    @if (promotions().length > itemsPerPage) {
+      <div class="pagination">
+        <button [disabled]="currentPage() === 1" (click)="setPage(currentPage() - 1)" class="page-nav">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        
+        <div class="page-numbers">
+          @for (page of pages(); track page) {
+            <button [class.active]="page === currentPage()" (click)="setPage(page)" class="page-btn">
+              {{ page }}
+            </button>
+          }
+        </div>
+
+        <button [disabled]="currentPage() === totalPages()" (click)="setPage(currentPage() + 1)" class="page-nav">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (showModal()) {
+    <div class="modal-overlay" (click)="showModal.set(false)">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <h2>{{ isEditing() ? 'Modifier' : 'Ajouter' }} une Promotion</h2>
+            <p>Details de l'offre speciale</p>
+          </div>
+          <button class="close-btn" (click)="showModal.set(false)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <form class="modal-form" (submit)="savePromotion(); $event.preventDefault()">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nom de l'offre</label>
+              <input type="text" [value]="currentPromo().name" 
+                (input)="currentPromo.set({...currentPromo(), name: $any($event.target).value})" 
+                placeholder="ex: Pack Promo Jadida..." required>
+            </div>
+            <div class="form-group">
+              <label>Reduction (%)</label>
+              <input type="text" [value]="currentPromo().discount" 
+                (input)="currentPromo.set({...currentPromo(), discount: $any($event.target).value})" 
+                placeholder="ex: -15%" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Duree / Expiration</label>
+            <input type="text" [value]="currentPromo().endsIn" 
+              (input)="currentPromo.set({...currentPromo(), endsIn: $any($event.target).value})" 
+              placeholder="ex: 3 jours, 24 heures..." required>
+          </div>
+          <div class="form-group">
+            <label>Description de l'offre</label>
+            <textarea rows="2" [value]="currentPromo().description"
+              (input)="currentPromo.set({...currentPromo(), description: $any($event.target).value})"
+              placeholder="Details de la promotion..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Image promotionnelle</label>
+            <div class="file-upload">
+              <input type="file" (change)="onImageChange($event)" accept="image/*" id="promo-img">
+              <label for="promo-img" class="file-label">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>{{ currentPromo().image || 'Choisir une image' }}</span>
+              </label>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" (click)="showModal.set(false)">Annuler</button>
+            <button type="submit" class="btn-primary">Enregistrer la promotion</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

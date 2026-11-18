@@ -1,10 +1,14 @@
-import { Component, OnInit, OnDestroy, signal, computed, HostListener, ElementRef } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, OnInit, OnDestroy, signal, computed, HostListener, ElementRef, inject } from '@angular/core';
+import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { AuthService } from './services/auth.service';
+import { NavigationService } from './services/navigation.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, CommonModule],
+  imports: [RouterOutlet, CommonModule, FormsModule],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
@@ -13,16 +17,31 @@ export class App implements OnInit, OnDestroy {
   currentSlide = signal(0);
   isMenuOpen = signal(false);
   isDropdownOpen = signal(false);
-  
+  isPageLoaded = signal(false);
+  isLoaderVisible = signal(true);
+
   // Rôles: 'admin', 'employé', 'client'
-  userRole = signal<'admin' | 'employé' | 'client'>('admin'); 
-  isLoggedIn = signal(false);
-  
-  canConnect = computed(() => (this.userRole() === 'admin' || this.userRole() === 'employé') && !this.isLoggedIn());
+  private authService = inject(AuthService);
+  private navService = inject(NavigationService);
+
+  userRole = this.authService.userRole;
+  isLoggedIn = this.authService.isLoggedIn;
+  currentPage = this.navService.currentPage;
+
+  canConnect = computed(() => !this.isLoggedIn());
 
   private intervalId: any;
 
-  constructor(private eRef: ElementRef) {}
+  private router = inject(Router);
+  isEmployeeRoute = signal(false);
+
+  constructor(private eRef: ElementRef) {
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe((event: any) => {
+      this.isEmployeeRoute.set(event.url.includes('/employe'));
+    });
+  }
 
   @HostListener('document:click', ['$event'])
   clickout(event: any) {
@@ -35,51 +54,15 @@ export class App implements OnInit, OnDestroy {
 
   slides = [
     {
-      image: 'jadida1.png',
-      title: 'Jadida — Qualité Premium',
-      subtitle: 'Des produits alimentaires de qualité supérieure pour votre cuisine',
-      tag: 'Produit Phare'
-    },
-    {
-      image: 'G_Cveg2-scaled.jpg',
-      title: 'Légumes & Épices de Qualité',
-      subtitle: 'Des produits frais sélectionnés aux quatre coins du monde',
-      tag: 'Frais & Naturel'
-    },
-    {
-      image: 'jadida-mayo.png',
-      title: 'Mayonnaise Jadida',
-      subtitle: 'Crémeuse et savoureuse, parfaite pour toutes vos préparations',
-      tag: 'Best-Seller'
-    },
-    {
-      image: 'delia-pate-a-tartiner-1kg.webp',
-      title: 'Pâte à Tartiner Délia',
-      subtitle: 'Le goût irrésistible qui régale petits et grands',
-      tag: 'Nouveau'
-    },
-    {
-      image: 'sooo.png',
-      title: 'Soo — Saveurs du Sud',
-      subtitle: 'Des produits authentiques pour vos créations culinaires',
-      tag: 'Nouveau'
-    },
-    {
-      image: 'P_corn-1.png',
-      title: 'Céréales & Snacks Premium',
-      subtitle: 'Une gamme variée de produits pour tous les moments de la journée',
-      tag: 'Gamme Complète'
-    },
-    {
-      image: 'visuel-pour-site.jpg',
-      title: 'Faso Raaga — Import Alimentaire',
-      subtitle: 'Votre partenaire de confiance pour des produits importés de qualité',
-      tag: 'Nouveau'
+      image: 'Jadida%20Culinary%20Showcase%20with%20Smiling%20Host.png',
+      title: 'Jadida Culinary Show',
+      subtitle: 'Découvrez l\'excellence culinaire avec nos produits Jadida',
+      tag: 'Événement'
     }
   ];
 
-  selectedBrand = signal('Toutes');
-  brands = ['Toutes', 'Jadida', 'Vega', 'Gandour', 'Essence 3 Lion', 'Délia'];
+  selectedGamme = signal('Toutes');
+  gammes = ['Toutes', 'Gandour', 'Vega', 'Essence Trois Lions'];
 
   products = [
     // --- DÉLIA ---
@@ -321,10 +304,16 @@ export class App implements OnInit, OnDestroy {
   showAllProducts = signal(false);
 
   filteredProducts = computed(() => {
-    const brand = this.selectedBrand();
+    const gamme = this.selectedGamme();
     let result = this.products;
-    if (brand !== 'Toutes') {
-      result = this.products.filter(p => p.brand === brand);
+    if (gamme !== 'Toutes') {
+      if (gamme === 'Gandour') {
+        result = this.products.filter(p => p.brand === 'Gandour' || p.brand === 'Jadida' || p.brand === 'Délia');
+      } else if (gamme === 'Essence Trois Lions') {
+        result = this.products.filter(p => p.brand === 'Essence 3 Lion');
+      } else {
+        result = this.products.filter(p => p.brand === gamme);
+      }
     }
 
     if (!this.showAllProducts()) {
@@ -334,22 +323,28 @@ export class App implements OnInit, OnDestroy {
   });
 
   hasMoreProducts = computed(() => {
-    const brand = this.selectedBrand();
+    const gamme = this.selectedGamme();
     let result = this.products;
-    if (brand !== 'Toutes') {
-      result = this.products.filter(p => p.brand === brand);
+    if (gamme !== 'Toutes') {
+      if (gamme === 'Gandour') {
+        result = this.products.filter(p => p.brand === 'Gandour' || p.brand === 'Jadida' || p.brand === 'Délia');
+      } else if (gamme === 'Essence Trois Lions') {
+        result = this.products.filter(p => p.brand === 'Essence 3 Lion');
+      } else {
+        result = this.products.filter(p => p.brand === gamme);
+      }
     }
     return result.length > 4 && !this.showAllProducts();
   });
 
-  selectBrand(brand: string) {
-    this.selectedBrand.set(brand);
+  selectGamme(gamme: string) {
+    this.selectedGamme.set(gamme);
     this.showAllProducts.set(false);
   }
 
-  selectBrandAndNavigate(brand: string, event: Event) {
+  selectGammeAndNavigate(gamme: string, event: Event) {
     event.preventDefault();
-    this.selectBrand(brand);
+    this.selectGamme(gamme);
     this.navigateTo('produits', event);
     this.isDropdownOpen.set(false);
   }
@@ -363,6 +358,14 @@ export class App implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.startAutoSlide();
+    // Simuler le chargement de la page
+    setTimeout(() => {
+      this.isPageLoaded.set(true);
+      // Attendre la transition de fade-out avant de cacher le loader
+      setTimeout(() => {
+        this.isLoaderVisible.set(false);
+      }, 500);
+    }, 5000);
   }
 
   ngOnDestroy() {
@@ -391,32 +394,78 @@ export class App implements OnInit, OnDestroy {
     this.isMenuOpen.update(v => !v);
   }
 
-  currentPage = signal('accueil');
-
   navigateTo(page: string, event: Event) {
-    event.preventDefault(); // Prevent jumpy anchor tag behavior
-    this.currentPage.set(page);
+    event.preventDefault();
+    this.navService.navigateTo(page);
     this.isMenuOpen.set(false);
     this.isDropdownOpen.set(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   handleLogin(event: Event) {
     event.preventDefault();
-    // Simulation de connexion
-    this.isLoggedIn.set(true);
-    this.navigateTo('accueil', event);
+    const email = this.loginEmail().trim();
+    const password = this.loginPassword();
+
+    if (!email || !password) {
+      this.showNotification('Veuillez remplir tous les champs', 'error');
+      return;
+    }
+
+    this.authService.login(email, password).subscribe({
+      next: (response) => {
+        console.log('Login response:', response);
+        console.log('Role reçu:', response.user.role);
+        this.authService.setAuthData(response);
+        this.showNotification('Connexion réussie !', 'success');
+        // Redirection selon le rôle
+        switch (response.user.role) {
+          case 'ADMIN':
+            console.log('ADMIN connecté - reste sur la page d\'accueil');
+            // L'admin reste sur la page d'accueil et peut accéder à l'interface employé via le menu
+            this.navigateTo('accueil', event);
+            break;
+          default:
+            console.log('Rôle non admin, redirection vers accueil:', response.user.role);
+            this.navigateTo('accueil', event);
+        }
+      },
+      error: (err) => {
+        console.error('Login error:', err);
+        console.error('Error status:', err.status);
+        console.error('Error message:', err.error?.message || err.message);
+        if (err.status === 401) {
+          this.showNotification('Email ou mot de passe incorrect', 'error');
+        } else if (err.status === 404) {
+          this.showNotification('Utilisateur non trouvé', 'error');
+        } else if (err.status === 0) {
+          this.showNotification('Erreur de connexion au serveur', 'error');
+        } else {
+          this.showNotification('Erreur: ' + (err.error?.message || err.message), 'error');
+        }
+      }
+    });
   }
 
   logout(event: Event) {
     event.preventDefault();
-    this.isLoggedIn.set(false);
+    this.authService.logout();
     this.navigateTo('accueil', event);
   }
 
   newsletterValue = signal('');
   notification = signal<{message: string, type: 'success' | 'error'} | null>(null);
-  
+
+  // Login form
+  loginEmail = signal('');
+  loginPassword = signal('');
+
+  // Admin registration form
+  isAdminRegisterMode = signal(false);
+  adminRegisterEmail = signal('');
+  adminRegisterPassword = signal('');
+  adminRegisterNom = signal('');
+  adminRegisterConfirmPassword = signal('');
+
   subscribeNewsletter() {
     const value = this.newsletterValue().trim();
     if (value) {
@@ -425,6 +474,54 @@ export class App implements OnInit, OnDestroy {
     } else {
       this.showNotification('Veuillez entrer un numéro WhatsApp ou un email valide.', 'error');
     }
+  }
+
+  toggleAdminRegisterMode() {
+    this.isAdminRegisterMode.update(v => !v);
+  }
+
+  handleAdminRegister(event: Event) {
+    event.preventDefault();
+    const email = this.adminRegisterEmail().trim();
+    const password = this.adminRegisterPassword();
+    const confirmPassword = this.adminRegisterConfirmPassword();
+    const nom = this.adminRegisterNom().trim();
+
+    if (!email || !password || !nom) {
+      this.showNotification('Veuillez remplir tous les champs', 'error');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      this.showNotification('Les mots de passe ne correspondent pas', 'error');
+      return;
+    }
+
+    if (password.length < 6) {
+      this.showNotification('Le mot de passe doit contenir au moins 6 caractères', 'error');
+      return;
+    }
+
+    this.authService.register(email, password, nom).subscribe({
+      next: (response) => {
+        this.authService.setAuthData(response);
+        this.showNotification('Compte admin créé avec succès !', 'success');
+        this.isAdminRegisterMode.set(false);
+        this.router.navigate(['/employe']);
+      },
+      error: (err) => {
+        console.error('Admin register error:', err);
+        console.error('Error status:', err.status);
+        console.error('Error message:', err.error?.message || err.message);
+        if (err.status === 409) {
+          this.showNotification('Cet email est déjà utilisé', 'error');
+        } else if (err.status === 0) {
+          this.showNotification('Erreur de connexion au serveur', 'error');
+        } else {
+          this.showNotification('Erreur: ' + (err.error?.message || err.message), 'error');
+        }
+      }
+    });
   }
 
   showNotification(message: string, type: 'success' | 'error') {

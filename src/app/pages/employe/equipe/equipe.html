@@ -1,0 +1,145 @@
+<div class="equipe-container">
+  <div class="section-header">
+    <div class="header-info">
+      <h2>Membres de l'équipe</h2>
+      <p>Gérez les accès et les rôles de vos collaborateurs ({{ employees().length }} au total)</p>
+    </div>
+    <div class="header-actions">
+      <button (click)="openInvitationModal()" class="invite-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Inviter par email
+      </button>
+      <button (click)="openModal()" class="add-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        Ajouter un employé
+      </button>
+    </div>
+  </div>
+
+  <div class="employee-grid">
+    @for (emp of pagedEmployees(); track emp.mail) {
+      <div class="employee-card">
+        <div class="employee-avatar">
+          {{ emp.nom.charAt(0).toUpperCase() }}
+        </div>
+        <div class="employee-info">
+          <h3>{{ emp.nom }}</h3>
+          <p class="role">{{ emp.poste }}</p>
+          <p class="email">{{ emp.mail }}</p>
+        </div>
+        <div class="card-actions">
+          <button class="edit-btn" (click)="openModal(emp)" title="Modifier">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+          </button>
+          <button class="delete-btn" (click)="deleteEmployee(emp.mail)" title="Supprimer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </div>
+    } @empty {
+      <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <h3>Aucun employé trouvé</h3>
+        <p>Commencez par ajouter votre premier collaborateur</p>
+      </div>
+    }
+  </div>
+
+  <!-- Pagination -->
+  @if (employees().length > itemsPerPage) {
+    <div class="pagination">
+      <button [disabled]="currentPage() === 1" (click)="setPage(currentPage() - 1)" class="page-nav">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      
+      <div class="page-numbers">
+        @for (page of pages(); track page) {
+          <button [class.active]="page === currentPage()" (click)="setPage(page)" class="page-btn">
+            {{ page }}
+          </button>
+        }
+      </div>
+
+      <button [disabled]="currentPage() === totalPages()" (click)="setPage(currentPage() + 1)" class="page-nav">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+  }
+
+  <!-- Modal d'ajout / modification -->
+  @if (isModalOpen()) {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <button class="close-btn" (click)="closeModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+
+        <div class="modal-header">
+          <h2>{{ isEditing() ? 'Modifier l\'Employé' : 'Nouvel Employé' }}</h2>
+          <p>{{ isEditing() ? 'Mettez à jour les informations' : 'Remplissez les informations ci-dessous' }}</p>
+        </div>
+
+        <form (submit)="saveEmployee($event)" class="employee-form">
+          <div class="form-group">
+            <label for="nom">Nom complet</label>
+            <input type="text" id="nom" name="nom" [(ngModel)]="newEmployee.nom" required placeholder="Ex: Jean Dupont">
+          </div>
+
+          <div class="form-group">
+            <label for="mail">Adresse Email</label>
+            <input type="email" id="mail" name="mail" [(ngModel)]="newEmployee.mail" required placeholder="jean.dupont@fasoraaga.com">
+          </div>
+
+          <div class="form-group">
+            <label for="poste">Poste / Rôle</label>
+            <input type="text" id="poste" name="poste" [(ngModel)]="newEmployee.poste" required placeholder="Ex: Gérant de stock">
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" (click)="closeModal()">Annuler</button>
+            <button type="submit" class="btn-primary" [disabled]="!isFormValid()">
+              {{ isEditing() ? 'Mettre à jour' : 'Enregistrer' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Modal d'invitation -->
+  @if (isInvitationMode()) {
+    <div class="modal-overlay" (click)="closeInvitationModal()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <button class="close-btn" (click)="closeInvitationModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+
+        <div class="modal-header">
+          <h2>Inviter un collaborateur</h2>
+          <p>Envoyez une invitation par email pour créer un compte</p>
+        </div>
+
+        <form (submit)="sendInvitation($event)" class="employee-form">
+          <div class="form-group">
+            <label for="invitation-email">Adresse Email</label>
+            <input type="email" id="invitation-email" name="invitation-email" [(ngModel)]="invitationEmail" required placeholder="collaborateur@example.com">
+          </div>
+
+          <div class="form-group">
+            <label for="invitation-role">Rôle</label>
+            <select id="invitation-role" name="invitation-role" [(ngModel)]="invitationRole" required>
+              @for (role of availableRoles; track role) {
+                <option [value]="role">{{ role }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" (click)="closeInvitationModal()">Annuler</button>
+            <button type="submit" class="btn-primary">Envoyer l'invitation</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

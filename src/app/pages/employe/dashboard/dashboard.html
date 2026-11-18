@@ -1,0 +1,63 @@
+<div class="dashboard-grid">
+  <!-- Stats Cards -->
+  <div class="stats-row">
+    @for (stat of stats(); track stat.label) {
+      <div class="stat-card">
+        <div class="stat-icon" [class]="stat.icon">
+           @if (stat.icon === 'shopping-cart') {
+             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+           }
+           @if (stat.icon === 'package') {
+             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+           }
+           @if (stat.icon === 'alert-triangle') {
+             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+           }
+           @if (stat.icon === 'truck') {
+             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polyline points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+           }
+           @if (stat.icon === 'layout-dashboard') {
+             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+           }
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">{{ stat.label }}</span>
+          <span class="stat-value">{{ stat.value }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="main-grid">
+    <!-- Recent Activity -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Activités Récentes</h3>
+        <button class="btn-sm">Voir tout</button>
+      </div>
+      <div class="actions-list">
+        @for (action of recentActions; track action.text) {
+          <div class="action-item">
+            <div class="action-dot" [class]="action.type"></div>
+            <div class="action-details">
+              <p class="action-text">{{ action.text }}</p>
+              <span class="action-time">{{ action.time }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Quick Links / Prochaines Etapes -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Actions Rapides</h3>
+      </div>
+      <div class="quick-actions" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+        <button class="btn-outline sm">Exporter le catalogue</button>
+        <button class="btn-outline sm">Gérer les accès</button>
+        <button class="btn-outline sm">Archives promos</button>
+      </div>
+    </div>
+  </div>
+</div>
